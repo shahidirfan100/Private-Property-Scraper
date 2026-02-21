@@ -1,0 +1,13 @@
+{
+  "startUrls": [
+    {
+      "url": "https://www.privateproperty.co.za/for-sale/south-africa/1"
+    }
+  ],
+  "results_wanted": 20,
+  "max_pages": 10,
+  "collectDetails": true,
+  "proxyConfiguration": {
+    "useApifyProxy": false
+  }
+}
