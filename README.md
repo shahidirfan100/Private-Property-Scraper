@@ -1,99 +1,86 @@
-# Private Property Listings Scraper
+# Private Property Scraper
 
-Extract rich property listings data from PrivateProperty.co.za with pagination support and clean dataset output.
-
-This actor is built for teams that need high-quality listing data for market analysis, monitoring, lead workflows, and reporting.
+Extract property listings from PrivateProperty.co.za with detailed pricing, specs, media, and agent information. This actor respects your search URLs and filters to return only matching properties from South Africa's largest property marketplace.
 
 ## Features
 
-- **Rich listing output** - Collect pricing, specs, sizes, rates, levies, media, and listing metadata.
-- **Search + detail enrichment** - Capture broad search coverage and detailed per-listing fields.
-- **Pagination support** - Crawl multiple search pages in one run.
-- **Clean dataset items** - Empty, null, and placeholder values are omitted from output.
-- **Flexible inputs** - Use one or many start URLs in a single run.
+- **URL-accurate scraping** - The actor uses your exact search URL without modification, preserving location filters, property types, and area codes
+- **Detail enrichment** - Every listing is enriched with full description, property features, floor plans, image galleries, and agent contact information
+- **Filter support** - Narrow results by price range, bedroom count, and property type
+- **Automatic pagination** - Crawls multiple result pages to reach your desired collection size
+- **Clean output** - Fields with no available value are omitted. No nulls or empty placeholders
+- **Multiple URLs** - Scrape several locations, property types, or regions in a single run
 
 ## Use Cases
 
-### Market Monitoring
+### Market Analysis
 
-Track supply, pricing movement, and listing composition across regions and property types.
+Track property supply, pricing trends, and listing composition across suburbs and regions. Compare bedroom counts, floor sizes, land sizes, levies, and rates to identify value opportunities.
 
 ### Investment Research
 
-Compare bedroom counts, floor sizes, land sizes, levies, and rates to identify value opportunities.
+Build structured datasets of available properties with detailed specs and pricing. Evaluate affordability, compare suburbs, and monitor inventory changes over time.
 
-### Lead and CRM Enrichment
+### Lead Generation
 
-Build structured listing datasets with location, media, and contact-related information.
+Collect agent and agency contact details alongside property data for CRM enrichment, outreach campaigns, and referral workflows.
 
-### Portfolio Intelligence
+### Portfolio Monitoring
 
-Run on a schedule and analyze new inventory trends over time.
+Schedule recurring runs and analyze new listings as they appear. Track price changes, new developments, and inventory shifts in target areas.
 
 ---
 
 ## Input Parameters
 
-| Parameter | Type | Required | Default | Description |
-|-----------|------|----------|---------|-------------|
-| `startUrls` | Array | No | Prefilled | PrivateProperty search URLs to scrape |
-| `results_wanted` | Integer | No | `20` | Maximum number of listings to save |
-| `max_pages` | Integer | No | `10` | Maximum search pages to process per start URL |
-| `collectDetails` | Boolean | No | `true` | Enrich listings with detailed listing-page fields |
-| `proxyConfiguration` | Object | No | Apify Proxy enabled | Proxy settings for run reliability |
+| Parameter            | Type    | Required | Default              | Description                                                         |
+| -------------------- | ------- | -------- | -------------------- | ------------------------------------------------------------------- |
+| `startUrls`          | Array   | No       | Prefilled            | PrivateProperty search URLs to scrape. Use exact URLs from the site |
+| `results_wanted`     | Integer | No       | `20`                 | Maximum number of listings to collect                               |
+| `max_pages`          | Integer | No       | `10`                 | Maximum search result pages to process per URL                      |
+| `minPrice`           | Integer | No       | `0`                  | Minimum property price in ZAR                                       |
+| `maxPrice`           | Integer | No       | `0`                  | Maximum property price in ZAR                                       |
+| `minBedrooms`        | Integer | No       | `0`                  | Minimum number of bedrooms                                          |
+| `maxBedrooms`        | Integer | No       | `0`                  | Maximum number of bedrooms                                          |
+| `propertyType`       | String  | No       | `""`                 | Property type filter (e.g. House, Apartment, Townhouse, Land)       |
+| `proxyConfiguration` | Object  | No       | Apify Proxy disabled | Proxy configuration for reliable runs                               |
 
 ---
 
 ## Output Data
 
-Each dataset item includes available fields only (no null/empty placeholders):
+Each dataset item includes only available fields:
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `listing_id` | String | Listing reference ID |
-| `listing_number` | String | Listing number from listing details |
-| `listing_numeric_id` | Number | Numeric listing ID when available |
-| `title` | String | Listing title |
-| `property_type` | String | Normalized property type |
-| `price` | Number | Numeric listing price |
-| `price_display` | String | Human-readable listing price |
-| `currency` | String | Currency code |
-| `bedrooms` | Number | Bedroom count |
-| `bathrooms` | Number | Bathroom count |
-| `parking_spaces` | Number | Parking spaces count |
-| `garages` | Number | Garage count |
-| `location` | String | Listing location |
-| `address` | String | Street address when available |
-| `description_headline` | String | Description headline |
-| `description` | String | Full property description |
-| `main_features` | Object | Main features map |
-| `property_details` | Object | Property details map |
-| `property_features` | Object | Property features map |
-| `floor_size_display` | String | Display floor size |
-| `floor_size_sqm` | Number | Floor size in sqm |
-| `land_size_display` | String | Display land size |
-| `land_size_sqm` | Number | Land size in sqm |
-| `erf_size_display` | String | Display erf size |
-| `erf_size_sqm` | Number | Erf size in sqm |
-| `levies_display` | String | Display levies value |
-| `levies` | Number | Numeric levies |
-| `rates_taxes_display` | String | Display rates/taxes value |
-| `rates_taxes` | Number | Numeric rates/taxes |
-| `main_image` | String | Primary listing image URL |
-| `gallery_images` | Array | Listing gallery image URLs |
-| `floor_plans` | Array | Floor plan URLs |
-| `map_coordinates` | Object | Latitude and longitude |
-| `video_tour_url` | String | Video tour URL |
-| `virtual_tour_url` | String | Virtual tour URL |
-| `contacts` | Array | Listing contact records |
-| `agency` | Object | Agency details |
-| `calculator` | Object | Mortgage calculator metadata |
-| `quality_score_info` | Object | Listing quality score payload |
-| `back_link_url` | String | Source back link URL when available |
-| `source_search_page` | Number | Source search page number |
-| `source_search_url` | String | Source search URL |
-| `url` | String | Listing URL |
-| `fetched_via` | String | Extraction mode label |
+| Field               | Type   | Description                          |
+| ------------------- | ------ | ------------------------------------ |
+| `listing_id`        | String | Listing reference ID                 |
+| `title`             | String | Listing title                        |
+| `property_type`     | String | Normalized property type             |
+| `price`             | Number | Numeric listing price                |
+| `price_display`     | String | Human-readable price                 |
+| `currency`          | String | Currency code (ZAR)                  |
+| `bedrooms`          | Number | Bedroom count                        |
+| `bathrooms`         | Number | Bathroom count                       |
+| `parking_spaces`    | Number | Parking spaces count                 |
+| `garages`           | Number | Garage count                         |
+| `location`          | String | Suburb and region                    |
+| `address`           | String | Street address when available        |
+| `description`       | String | Full property description            |
+| `floor_size_sqm`    | Number | Floor size in square meters          |
+| `land_size_sqm`     | Number | Land size in square meters           |
+| `erf_size_sqm`      | Number | Erf size in square meters            |
+| `levies`            | Number | Monthly levies in ZAR                |
+| `rates_taxes`       | Number | Rates and taxes in ZAR               |
+| `main_image`        | String | Primary image URL                    |
+| `gallery_images`    | Array  | Gallery image URLs                   |
+| `floor_plans`       | Array  | Floor plan image URLs                |
+| `map_coordinates`   | Object | Latitude and longitude               |
+| `video_tour_url`    | String | Video tour URL                       |
+| `virtual_tour_url`  | String | Virtual tour URL                     |
+| `contacts`          | Array  | Agent contact records                |
+| `agency`            | Object | Agency details                       |
+| `url`               | String | Listing page URL                     |
+| `source_search_url` | String | Search URL that produced the listing |
 
 ---
 
@@ -101,44 +88,45 @@ Each dataset item includes available fields only (no null/empty placeholders):
 
 ### Basic Run
 
+Start with a single search URL and default settings:
+
 ```json
 {
-  "startUrls": [
-    { "url": "https://www.privateproperty.co.za/for-sale/south-africa/1" }
-  ],
-  "results_wanted": 20,
-  "max_pages": 3,
-  "collectDetails": true
+    "startUrls": [{ "url": "https://www.privateproperty.co.za/for-sale/south-africa/1" }],
+    "results_wanted": 20
 }
 ```
 
-### Higher Volume Run
+### Location-Specific Search
+
+Use an exact suburb URL with filters:
 
 ```json
 {
-  "startUrls": [
-    { "url": "https://www.privateproperty.co.za/for-sale/south-africa/1" }
-  ],
-  "results_wanted": 100,
-  "max_pages": 10,
-  "collectDetails": true
+    "startUrls": [{ "url": "https://www.privateproperty.co.za/for-sale/gauteng/east-rand/boksburg/impala-park/1620" }],
+    "results_wanted": 30,
+    "minBedrooms": 2,
+    "maxPrice": 2000000
 }
 ```
 
-### Multiple Search URLs
+### Filtered Multi-URL Run
+
+Scrape several areas with price and bedroom filters:
 
 ```json
 {
-  "startUrls": [
-    { "url": "https://www.privateproperty.co.za/for-sale/south-africa/1" },
-    { "url": "https://www.privateproperty.co.za/for-sale/gauteng/1" }
-  ],
-  "results_wanted": 200,
-  "max_pages": 10,
-  "proxyConfiguration": {
-    "useApifyProxy": true,
-    "apifyProxyGroups": ["RESIDENTIAL"]
-  }
+    "startUrls": [
+        { "url": "https://www.privateproperty.co.za/for-sale/gauteng/east-rand/boksburg/impala-park/1620" },
+        { "url": "https://www.privateproperty.co.za/for-sale/gauteng/east-rand/boksburg/1" }
+    ],
+    "results_wanted": 100,
+    "minBedrooms": 3,
+    "maxPrice": 3000000,
+    "proxyConfiguration": {
+        "useApifyProxy": true,
+        "apifyProxyGroups": ["RESIDENTIAL"]
+    }
 }
 ```
 
@@ -148,29 +136,32 @@ Each dataset item includes available fields only (no null/empty placeholders):
 
 ```json
 {
-  "listing_id": "T5398104",
-  "listing_number": "T5398104",
-  "listing_numeric_id": 11685844,
-  "title": "3 Bedroom House in Mooinooi",
-  "property_type": "House",
-  "price": 1200000,
-  "price_display": "R 1 200 000",
-  "currency": "ZAR",
-  "bedrooms": 3,
-  "bathrooms": 2,
-  "parking_spaces": 3,
-  "location": "Mooinooi, Hartbeespoort, North West",
-  "description": "Exquisite Corner Family Home with Exceptional Features...",
-  "floor_size_sqm": 184,
-  "levies_display": "R 490",
-  "main_image": "https://images.pp.co.za/listing/11685844/UUBw9fVazRLOTHQWsoyIY7/1600/1066/contain/jpegorpng",
-  "gallery_images": [
-    "https://images.pp.co.za/listing/11685844/UUBw9fVazRLOTHQWsoyIY7/1600/1066/contain/jpegorpng"
-  ],
-  "url": "https://www.privateproperty.co.za/for-sale/north-west/north-west-eastern-bojanala/hartbeespoort/mooinooi/T5398104",
-  "source_search_page": 1,
-  "source_search_url": "https://www.privateproperty.co.za/for-sale/south-africa/1",
-  "fetched_via": "server_variables_bundle_params+html_fallback"
+    "listing_id": "T5242094",
+    "title": "2 Bedroom Apartment",
+    "property_type": "Apartment",
+    "price": 520000,
+    "price_display": "R 520 000",
+    "currency": "ZAR",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "parking_spaces": 1,
+    "location": "Impala Park, Boksburg, Gauteng",
+    "address": "10 SS IMPALA LAKE, 49 Northrop Road",
+    "description": "2-bedroom apartment in secure complex...",
+    "main_image": "https://images.pp.co.za/listing/11418395/1U5tdSh1dAAscdYVLZq6z2/600/450/contain/jpegorpng",
+    "gallery_images": ["https://images.pp.co.za/listing/11418395/1U5tdSh1dAAscdYVLZq6z2/600/450/contain/jpegorpng"],
+    "map_coordinates": {
+        "lat": -26.160592,
+        "lng": 28.276122
+    },
+    "contacts": [
+        {
+            "name": "Schalk Bezuidenhout",
+            "contact_type": "agent"
+        }
+    ],
+    "url": "https://www.privateproperty.co.za/for-sale/gauteng/east-rand/boksburg/impala-park/10-ss-impala-lake/49-northrop-road/T5242094",
+    "source_search_url": "https://www.privateproperty.co.za/for-sale/gauteng/east-rand/boksburg/impala-park/1620"
 }
 ```
 
@@ -178,20 +169,21 @@ Each dataset item includes available fields only (no null/empty placeholders):
 
 ## Tips for Best Results
 
-### Start With Focused URLs
+### Use Exact URLs
 
-- Use location- or category-specific search URLs for better targeting.
-- Validate URL output with a 20-result run before scaling.
+Copy search URLs directly from PrivateProperty.co.za after applying your desired location and property type filters. The actor preserves the full URL path and location reference codes.
 
-### Scale Gradually
+### Start Small
 
-- Start with `results_wanted: 20`.
-- Increase to 100+ after validating data quality in your target region.
+Begin with `results_wanted: 20` to verify your search URL and filters return the expected properties. Increase for production runs after validation.
 
-### Use Proxy Configuration
+### Apply Filters
 
-- Keep Apify Proxy enabled for stronger run stability.
-- For larger runs, use residential proxy groups.
+Use the `minPrice`, `maxPrice`, `minBedrooms`, and other filter inputs to narrow results when your URL covers a broad area. Filters are passed as query parameters to the search page.
+
+### Proxy for Reliability
+
+Enable Apify Proxy with residential groups for large or frequent runs. This reduces the chance of rate limiting or blocking.
 
 ---
 
@@ -208,41 +200,45 @@ Connect your dataset with:
 ### Export Formats
 
 - **JSON** - API and engineering workflows
-- **CSV** - Spreadsheet workflows
+- **CSV** - Spreadsheet analysis
 - **Excel** - Business reporting
 
 ---
 
 ## Frequently Asked Questions
 
-### Can I scrape multiple pages?
+### How does the actor handle my search URL?
 
-Yes. Use `max_pages` to control how many search result pages are processed.
+The actor uses your URL exactly as provided. It does not modify the URL path. Pagination is handled through query parameters (`?page=2`) as supported by PrivateProperty.
 
-### Can I collect only specific categories or areas?
+### Can I scrape properties in a specific suburb?
 
-Yes. Add the exact search URLs you want in `startUrls`.
+Yes. Paste the exact search URL from PrivateProperty for that suburb. The actor will only return properties matching that location.
 
-### Why is a field missing on some records?
+### Can I combine location filters with price or bedroom filters?
 
-Some listings do not publish every detail. The actor omits unavailable values rather than returning null or empty placeholders.
+Yes. Set the location via your URL and add `minPrice`, `maxPrice`, `minBedrooms`, `maxBedrooms`, or other numeric filters. Both are applied together.
 
-### Can I run this actor on a schedule?
+### Why does a property have missing fields?
 
-Yes. Schedule recurring runs in Apify and process the output dataset automatically.
+Some listings do not publish every detail. The actor omits unavailable values. Listing page enrichment is enabled by default for maximum data.
 
-### Is this output suitable for BI tools?
+### Can I run this on a schedule?
 
-Yes. The dataset is structured and exportable to JSON, CSV, and Excel formats.
+Yes. Schedule recurring runs in the Apify Console. The output dataset can be exported, integrated, or processed automatically.
+
+### Can I scrape multiple areas at once?
+
+Yes. Add multiple URLs in the `startUrls` array. The actor processes each URL sequentially until the result limit is reached.
 
 ---
 
 ## Support
 
-For issues or feature requests, use the actor issue tracker in your project workspace.
+For issues or feature requests, use the actor issue tracker in your Apify workspace.
 
 ---
 
 ## Legal Notice
 
-Use this actor responsibly and ensure your use complies with website terms and applicable laws.
+Use this actor responsibly. Ensure your use complies with PrivateProperty's terms of service and applicable data protection laws.

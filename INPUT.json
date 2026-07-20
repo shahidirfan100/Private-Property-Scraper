@@ -1,13 +1,17 @@
 {
-  "startUrls": [
-    {
-      "url": "https://www.privateproperty.co.za/for-sale/south-africa/1"
-    }
-  ],
-  "results_wanted": 20,
-  "max_pages": 10,
-  "collectDetails": true,
-  "proxyConfiguration": {
-    "useApifyProxy": false
-  }
+    "startUrls": [
+        {
+            "url": "https://www.privateproperty.co.za/for-sale/gauteng/east-rand/boksburg/impala-park/1620"
+        }
+    ],
+    "results_wanted": 20,
+    "max_pages": 10,
+    "proxyConfiguration": {
+        "useApifyProxy": false
+    },
+    "minPrice": 0,
+    "maxPrice": 0,
+    "minBedrooms": 0,
+    "maxBedrooms": 0,
+    "propertyType": ""
 }

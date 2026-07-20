@@ -1,56 +1,92 @@
 {
-  "title": "Private Property Scraper",
-  "description": "Extract property listings from PrivateProperty.co.za. Provide one or more search URLs and control pagination and limits.",
-  "type": "object",
-  "schemaVersion": 1,
-  "properties": {
-    "startUrls": {
-      "title": "Start URLs",
-      "type": "array",
-      "description": "List of PrivateProperty search URLs to scrape.",
-      "editor": "requestListSources",
-      "prefill": [
-        {
-          "url": "https://www.privateproperty.co.za/for-sale/south-africa/1"
+    "title": "Private Property Scraper",
+    "description": "Extract property listings from PrivateProperty.co.za. Provide one or more search URLs and control pagination and limits.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "startUrls": {
+            "title": "Start URLs",
+            "type": "array",
+            "description": "List of PrivateProperty search URLs to scrape.",
+            "editor": "requestListSources",
+            "prefill": [
+                {
+                    "url": "https://www.privateproperty.co.za/for-sale/south-africa/1"
+                }
+            ]
+        },
+        "propertyType": {
+            "title": "Property type",
+            "type": "string",
+            "description": "Filter by property type (e.g. House, Apartment, Townhouse, Land). Leave empty for all types.",
+            "editor": "textfield",
+            "default": "",
+            "prefill": ""
+        },
+        "minPrice": {
+            "title": "Minimum price (ZAR)",
+            "type": "integer",
+            "description": "Minimum property price in ZAR.",
+            "minimum": 0,
+            "editor": "number",
+            "default": 0,
+            "prefill": 0
+        },
+        "maxPrice": {
+            "title": "Maximum price (ZAR)",
+            "type": "integer",
+            "description": "Maximum property price in ZAR.",
+            "minimum": 0,
+            "editor": "number",
+            "default": 0,
+            "prefill": 0
+        },
+        "minBedrooms": {
+            "title": "Minimum bedrooms",
+            "type": "integer",
+            "description": "Minimum number of bedrooms.",
+            "minimum": 0,
+            "editor": "number",
+            "default": 0,
+            "prefill": 0
+        },
+        "maxBedrooms": {
+            "title": "Maximum bedrooms",
+            "type": "integer",
+            "description": "Maximum number of bedrooms.",
+            "minimum": 0,
+            "editor": "number",
+            "default": 0,
+            "prefill": 0
+        },
+        "results_wanted": {
+            "title": "Maximum number of properties",
+            "type": "integer",
+            "description": "The maximum number of properties to collect.",
+            "minimum": 1,
+            "default": 20,
+            "prefill": 20,
+            "editor": "number"
+        },
+        "max_pages": {
+            "title": "Maximum number of pages",
+            "type": "integer",
+            "description": "A safety cap on the number of search result pages to visit.",
+            "minimum": 1,
+            "editor": "number",
+            "default": 10,
+            "prefill": 10
+        },
+        "proxyConfiguration": {
+            "title": "Proxy configuration",
+            "type": "object",
+            "description": "Use Apify Proxy for reliable results.",
+            "editor": "proxy",
+            "default": {
+                "useApifyProxy": false
+            }
         }
-      ]
     },
-    "results_wanted": {
-      "title": "Maximum number of properties",
-      "type": "integer",
-      "description": "The maximum number of properties to collect.",
-      "minimum": 1,
-      "default": 20,
-      "prefill": 20,
-      "editor": "number"
-    },
-    "max_pages": {
-      "title": "Maximum number of pages",
-      "type": "integer",
-      "description": "A safety cap on the number of search result pages to visit.",
-      "minimum": 1,
-      "editor": "number",
-      "default": 10,
-      "prefill": 10
-    },
-    "collectDetails": {
-      "title": "Collect details",
-      "type": "boolean",
-      "description": "If enabled, the scraper opens each listing detail page to extract rich fields like description, property details/features, and image gallery.",
-      "editor": "checkbox",
-      "default": true,
-      "prefill": true
-    },
-    "proxyConfiguration": {
-      "title": "Proxy configuration",
-      "type": "object",
-      "description": "Use Apify Proxy for reliable results.",
-      "editor": "proxy",
-      "default": {
-        "useApifyProxy": false
-      }
-    }
-  },
-  "required": [],
-  "additionalProperties": false
+    "required": [],
+    "additionalProperties": false
 }

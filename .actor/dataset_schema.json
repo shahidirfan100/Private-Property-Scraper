@@ -1,98 +1,98 @@
 {
-  "actorSpecification": 1,
-  "fields": {},
-  "views": {
-    "overview": {
-      "title": "Overview",
-      "transformation": {
-        "fields": [
-          "listing_id",
-          "title",
-          "price_display",
-          "price",
-          "currency",
-          "bedrooms",
-          "bathrooms",
-          "parking_spaces",
-          "property_type",
-          "location",
-          "floor_size_sqm",
-          "land_size_sqm",
-          "levies_display",
-          "rates_taxes_display",
-          "fetched_via",
-          "url"
-        ]
-      },
-      "display": {
-        "component": "table",
-        "properties": {
-          "listing_id": {
-            "label": "Listing ID",
-            "format": "text"
-          },
-          "title": {
-            "label": "Title",
-            "format": "text"
-          },
-          "price_display": {
-            "label": "Price",
-            "format": "text"
-          },
-          "price": {
-            "label": "Price Numeric",
-            "format": "text"
-          },
-          "currency": {
-            "label": "Currency",
-            "format": "text"
-          },
-          "bedrooms": {
-            "label": "Beds",
-            "format": "text"
-          },
-          "bathrooms": {
-            "label": "Baths",
-            "format": "text"
-          },
-          "parking_spaces": {
-            "label": "Parking",
-            "format": "text"
-          },
-          "property_type": {
-            "label": "Property Type",
-            "format": "text"
-          },
-          "floor_size_sqm": {
-            "label": "Floor (sqm)",
-            "format": "text"
-          },
-          "land_size_sqm": {
-            "label": "Land (sqm)",
-            "format": "text"
-          },
-          "levies_display": {
-            "label": "Levies",
-            "format": "text"
-          },
-          "rates_taxes_display": {
-            "label": "Rates & Taxes",
-            "format": "text"
-          },
-          "fetched_via": {
-            "label": "Fetched Via",
-            "format": "text"
-          },
-          "location": {
-            "label": "Location",
-            "format": "text"
-          },
-          "url": {
-            "label": "URL",
-            "format": "link"
-          }
+    "actorSpecification": 1,
+    "fields": {},
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": [
+                    "listing_id",
+                    "title",
+                    "price_display",
+                    "price",
+                    "currency",
+                    "bedrooms",
+                    "bathrooms",
+                    "parking_spaces",
+                    "property_type",
+                    "location",
+                    "floor_size_sqm",
+                    "land_size_sqm",
+                    "levies_display",
+                    "rates_taxes_display",
+                    "fetched_via",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "listing_id": {
+                        "label": "Listing ID",
+                        "format": "text"
+                    },
+                    "title": {
+                        "label": "Title",
+                        "format": "text"
+                    },
+                    "price_display": {
+                        "label": "Price",
+                        "format": "text"
+                    },
+                    "price": {
+                        "label": "Price Numeric",
+                        "format": "text"
+                    },
+                    "currency": {
+                        "label": "Currency",
+                        "format": "text"
+                    },
+                    "bedrooms": {
+                        "label": "Beds",
+                        "format": "text"
+                    },
+                    "bathrooms": {
+                        "label": "Baths",
+                        "format": "text"
+                    },
+                    "parking_spaces": {
+                        "label": "Parking",
+                        "format": "text"
+                    },
+                    "property_type": {
+                        "label": "Property Type",
+                        "format": "text"
+                    },
+                    "floor_size_sqm": {
+                        "label": "Floor (sqm)",
+                        "format": "text"
+                    },
+                    "land_size_sqm": {
+                        "label": "Land (sqm)",
+                        "format": "text"
+                    },
+                    "levies_display": {
+                        "label": "Levies",
+                        "format": "text"
+                    },
+                    "rates_taxes_display": {
+                        "label": "Rates & Taxes",
+                        "format": "text"
+                    },
+                    "fetched_via": {
+                        "label": "Fetched Via",
+                        "format": "text"
+                    },
+                    "location": {
+                        "label": "Location",
+                        "format": "text"
+                    },
+                    "url": {
+                        "label": "URL",
+                        "format": "link"
+                    }
+                }
+            }
         }
-      }
     }
-  }
 }

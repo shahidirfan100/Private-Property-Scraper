@@ -1,7 +1,8 @@
 import vm from 'node:vm';
+
 import { Actor, log } from 'apify';
-import { gotScraping } from 'got-scraping';
 import { load as cheerioLoad } from 'cheerio';
+import { gotScraping } from 'got-scraping';
 import { CookieJar } from 'tough-cookie';
 
 await Actor.init();
@@ -11,15 +12,9 @@ const USER_AGENT =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36';
 
 const input = (await Actor.getInput()) || {};
-const {
-    results_wanted: resultsWantedRaw = 20,
-    max_pages: maxPagesRaw = 10,
-    startUrls,
-    collectDetails: collectDetailsRaw = true,
-    proxyConfiguration,
-} = input;
+const { results_wanted: resultsWantedRaw = 20, max_pages: maxPagesRaw = 10, startUrls, proxyConfiguration } = input;
 
-const COLLECT_DETAILS = typeof collectDetailsRaw === 'boolean' ? collectDetailsRaw : true;
+const COLLECT_DETAILS = true;
 const RESULTS_WANTED = Number.isFinite(+resultsWantedRaw) ? Math.max(1, +resultsWantedRaw) : Number.MAX_SAFE_INTEGER;
 const MAX_PAGES = Number.isFinite(+maxPagesRaw) ? Math.max(1, +maxPagesRaw) : 10;
 
@@ -36,7 +31,10 @@ const proxyConf = proxyConfiguration ? await Actor.createProxyConfiguration({ ..
 
 const cleanText = (value) => {
     if (value === null || value === undefined) return null;
-    const cleaned = String(value).replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+    const cleaned = String(value)
+        .replace(/\u00A0/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     return cleaned || null;
 };
 
@@ -44,13 +42,11 @@ const compact = (value) => {
     if (value === null || value === undefined) return undefined;
     if (typeof value === 'string') {
         const trimmed = value.trim();
-        return trimmed ? trimmed : undefined;
+        return trimmed || undefined;
     }
 
     if (Array.isArray(value)) {
-        const items = value
-            .map((v) => compact(v))
-            .filter((v) => v !== undefined);
+        const items = value.map((v) => compact(v)).filter((v) => v !== undefined);
         return items.length ? items : undefined;
     }
 
@@ -84,7 +80,10 @@ const toAbs = (href, base) => {
     }
 };
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms) =>
+    new Promise((resolve) => {
+        setTimeout(resolve, ms);
+    });
 
 const getCurrencyCode = (raw) => {
     if (!raw) return null;
@@ -132,20 +131,36 @@ const parseZarMoney = (raw) => {
 };
 
 const buildSearchPageUrl = (baseUrl, pageNo) => {
+    if (pageNo <= 1) return baseUrl;
     const urlObj = new URL(baseUrl);
-    const path = urlObj.pathname.replace(/\/+$/, '');
-
-    const match = path.match(/^(.*)\/(\d+)$/);
-    if (match) {
-        urlObj.pathname = `${match[1]}/${pageNo}`;
-    } else {
-        urlObj.pathname = `${path}/${pageNo}`;
-    }
-
+    urlObj.searchParams.set('page', String(pageNo));
     return urlObj.href;
 };
 
 const buildProxySessionId = (startIndex, pageNo) => `privateproperty_${startIndex}_${Math.ceil(pageNo / 2)}`;
+
+const FILTER_PARAM_MAP = {
+    minPrice: 'minPrice',
+    maxPrice: 'maxPrice',
+    minBedrooms: 'minBedrooms',
+    maxBedrooms: 'maxBedrooms',
+};
+
+const applyFiltersToUrl = (url) => {
+    const urlObj = new URL(url);
+    const { minPrice, maxPrice, minBedrooms: mnBr, maxBedrooms: mxBr, propertyType: pType } = input;
+    const filterVals = { minPrice, maxPrice, minBedrooms: mnBr, maxBedrooms: mxBr };
+    for (const [key, paramName] of Object.entries(FILTER_PARAM_MAP)) {
+        const val = Number(filterVals[key]);
+        if (Number.isFinite(val) && val > 0) {
+            urlObj.searchParams.set(paramName, String(val));
+        }
+    }
+    if (pType && typeof pType === 'string' && pType.trim()) {
+        urlObj.searchParams.set('propertyType', pType.trim());
+    }
+    return urlObj.href;
+};
 
 const hasNextPage = (html) => {
     if (!html) return false;
@@ -415,7 +430,7 @@ const extractDetailDataFromServerVariables = ({ html, pageUrl, seedListing }) =>
     const serverVariables = parseServerVariables(html);
     if (!serverVariables || serverVariables.bundleName !== 'listing-details') return {};
 
-    const bundleParams = serverVariables.bundleParams;
+    const { bundleParams } = serverVariables;
     if (!bundleParams || typeof bundleParams !== 'object') return {};
 
     const jsonLdObjects = parseJsonLdObjects(html);
@@ -489,8 +504,7 @@ const extractListingDetailsFromHtmlFallback = ({ html, pageUrl }) => {
     const price = getNumber(priceDisplay);
 
     const addressRaw = cleanText($('.listing-details__address').first().text());
-    const address =
-        addressRaw && /contact\s+agent\s+for\s+street\s+address/i.test(addressRaw) ? undefined : addressRaw;
+    const address = addressRaw && /contact\s+agent\s+for\s+street\s+address/i.test(addressRaw) ? undefined : addressRaw;
 
     const mainFeatures = {};
     $('.listing-details__main-feature').each((_, el) => {
@@ -551,7 +565,7 @@ const extractListingDetailsFromHtmlFallback = ({ html, pageUrl }) => {
     const erfSizeDisplay = cleanText(propertyDetailsRaw['Erf size'] || propertyDetailsRaw['Stand size']);
     const landSizeDisplay = cleanText(propertyDetailsRaw['Land size'] || erfSizeDisplay);
     const floorSizeDisplay = cleanText(propertyDetailsRaw['Floor size']);
-    const leviesDisplay = cleanText(propertyDetailsRaw['Levies']);
+    const leviesDisplay = cleanText(propertyDetailsRaw.Levies);
     const ratesTaxesDisplay = cleanText(propertyDetailsRaw['Rates and taxes'] || propertyDetailsRaw['Rates & taxes']);
 
     const erfSizeSqm = getNumber(erfSizeDisplay);
@@ -560,42 +574,44 @@ const extractListingDetailsFromHtmlFallback = ({ html, pageUrl }) => {
     const levies = parseZarMoney(leviesDisplay);
     const ratesTaxes = parseZarMoney(ratesTaxesDisplay);
 
-    return compact({
-        title,
-        price,
-        price_display: priceDisplay,
-        currency,
-        address,
+    return (
+        compact({
+            title,
+            price,
+            price_display: priceDisplay,
+            currency,
+            address,
 
-        description_headline: descriptionHeadline,
-        description,
+            description_headline: descriptionHeadline,
+            description,
 
-        property_type: propertyType,
-        listing_number: listingNumber,
+            property_type: propertyType,
+            listing_number: listingNumber,
 
-        erf_size_sqm: erfSizeSqm,
-        erf_size_display: erfSizeDisplay,
-        land_size_sqm: landSizeSqm,
-        land_size_display: landSizeDisplay,
-        floor_size_sqm: floorSizeSqm,
-        floor_size_display: floorSizeDisplay,
+            erf_size_sqm: erfSizeSqm,
+            erf_size_display: erfSizeDisplay,
+            land_size_sqm: landSizeSqm,
+            land_size_display: landSizeDisplay,
+            floor_size_sqm: floorSizeSqm,
+            floor_size_display: floorSizeDisplay,
 
-        parking_spaces: parkingSpaces,
+            parking_spaces: parkingSpaces,
 
-        levies,
-        levies_display: leviesDisplay,
-        rates_taxes: ratesTaxes,
-        rates_taxes_display: ratesTaxesDisplay,
+            levies,
+            levies_display: leviesDisplay,
+            rates_taxes: ratesTaxes,
+            rates_taxes_display: ratesTaxesDisplay,
 
-        main_image: mainImage,
-        gallery_images: images,
+            main_image: mainImage,
+            gallery_images: images,
 
-        main_features: mainFeatures,
-        property_details: propertyDetailsRaw,
-        property_features: propertyFeaturesRaw,
+            main_features: mainFeatures,
+            property_details: propertyDetailsRaw,
+            property_features: propertyFeaturesRaw,
 
-        url: pageUrl,
-    }) || {};
+            url: pageUrl,
+        }) || {}
+    );
 };
 
 const extractListingsFromContent = ({ html, pageUrl, pageNo }) => {
@@ -628,9 +644,7 @@ const extractListingsFromContent = ({ html, pageUrl, pageNo }) => {
         const address = cleanText(json.address?.streetAddress);
 
         const photoRaw = Array.isArray(json.photo) ? json.photo : [];
-        const galleryImages = photoRaw
-            .map((p) => cleanText(p?.contentUrl))
-            .filter(Boolean);
+        const galleryImages = photoRaw.map((p) => cleanText(p?.contentUrl)).filter(Boolean);
 
         const mainImage = galleryImages[0] || null;
 
@@ -674,6 +688,22 @@ const extractListingsFromContent = ({ html, pageUrl, pageNo }) => {
     return items.filter(Boolean);
 };
 
+const matchesFilters = (item) => {
+    const { minPrice, maxPrice, minBedrooms: mnBr, maxBedrooms: mxBr, propertyType: pType } = input;
+    const val = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    const price = val(item.price);
+    const bedrooms = val(item.bedrooms);
+    if (Number.isFinite(+minPrice) && +minPrice > 0 && price !== null && price < +minPrice) return false;
+    if (Number.isFinite(+maxPrice) && +maxPrice > 0 && price !== null && price > +maxPrice) return false;
+    if (Number.isFinite(+mnBr) && +mnBr > 0 && bedrooms !== null && bedrooms < +mnBr) return false;
+    if (Number.isFinite(+mxBr) && +mxBr > 0 && bedrooms !== null && bedrooms > +mxBr) return false;
+    if (pType && typeof pType === 'string' && pType.trim()) {
+        const pt = item.property_type;
+        if (pt && typeof pt === 'string' && pt.toLowerCase() !== pType.trim().toLowerCase()) return false;
+    }
+    return true;
+};
+
 const seenKeys = new Set();
 let saved = 0;
 
@@ -705,13 +735,14 @@ const enrichWithDetails = async ({ listing, cookieJar, proxySessionId }) => {
     const hasServerData = Object.keys(serverData).length > 0;
     const hasFallbackData = Object.keys(fallbackData).length > 0;
 
-    const fetchedVia = hasServerData
-        ? hasFallbackData
+    let fetchedVia;
+    if (hasServerData) {
+        fetchedVia = hasFallbackData
             ? 'server_variables_bundle_params+html_fallback'
-            : 'server_variables_bundle_params'
-        : hasFallbackData
-          ? 'html_detail_fallback'
-          : listing.fetched_via || 'search_jsonld';
+            : 'server_variables_bundle_params';
+    } else {
+        fetchedVia = hasFallbackData ? 'html_detail_fallback' : listing.fetched_via || 'search_jsonld';
+    }
 
     return {
         ...listing,
@@ -739,7 +770,8 @@ const mapLimit = async (items, limit, mapper) => {
 
 try {
     for (let i = 0; i < initialUrls.length && saved < RESULTS_WANTED; i++) {
-        const baseSearchUrl = initialUrls[i];
+        const rawSearchUrl = initialUrls[i];
+        const baseSearchUrl = applyFiltersToUrl(rawSearchUrl);
         const cookieJar = new CookieJar();
 
         log.info(`Processing search URL ${i + 1}/${initialUrls.length}: ${baseSearchUrl}`);
@@ -798,7 +830,8 @@ try {
 
                 const compacted = toPush
                     .map((item) => compact(item))
-                    .filter((item) => item && typeof item === 'object');
+                    .filter((item) => item && typeof item === 'object')
+                    .filter((item) => matchesFilters(item));
 
                 if (compacted.length) {
                     await Actor.pushData(compacted);
