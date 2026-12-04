@@ -1,6 +1,4 @@
-# Private Property Scraper
-
-Extract property listings from PrivateProperty.co.za with detailed pricing, specs, media, and agent information. This actor respects your search URLs and filters to return only matching properties from South Africa's largest property marketplace.
+Private Property Scraper collects South African real-estate listings from PrivateProperty.co.za. Give it a search URL to collect the listings shown for those filters.
 
 ## Features
 
@@ -232,6 +230,10 @@ Yes. Schedule recurring runs in the Apify Console. The output dataset can be exp
 Yes. Add multiple URLs in the `startUrls` array. The actor processes each URL sequentially until the result limit is reached.
 
 ---
+
+## Related Actors
+
+- [Propertyfinder Scraper](https://apify.com/shahidirfan/Propertyfinder-Scraper) - Collect public property listings from Property Finder
 
 ## Support
 
