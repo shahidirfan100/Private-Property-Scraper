@@ -2,7 +2,7 @@ Private Property Scraper collects South African real-estate listings from Privat
 
 ## Features
 
-- **URL-accurate scraping** - The actor uses your exact search URL without modification, preserving location filters, property types, and area codes
+- **URL-accurate scraping** - Preserves your search URL path and query parameters, with optional filter inputs overriding matching price, bedroom, and type parameters
 - **Detail enrichment** - Every listing is enriched with full description, property features, floor plans, image galleries, and agent contact information
 - **Filter support** - Narrow results by price range, bedroom count, and property type
 - **Automatic pagination** - Crawls multiple result pages to reach your desired collection size
@@ -31,17 +31,17 @@ Schedule recurring runs and analyze new listings as they appear. Track price cha
 
 ## Input Parameters
 
-| Parameter            | Type    | Required | Default              | Description                                                         |
-| -------------------- | ------- | -------- | -------------------- | ------------------------------------------------------------------- |
-| `startUrls`          | Array   | No       | Prefilled            | PrivateProperty search URLs to scrape. Use exact URLs from the site |
-| `results_wanted`     | Integer | No       | `20`                 | Maximum number of listings to collect                               |
-| `max_pages`          | Integer | No       | `10`                 | Maximum search result pages to process per URL                      |
-| `minPrice`           | Integer | No       | `0`                  | Minimum property price in ZAR                                       |
-| `maxPrice`           | Integer | No       | `0`                  | Maximum property price in ZAR                                       |
-| `minBedrooms`        | Integer | No       | `0`                  | Minimum number of bedrooms                                          |
-| `maxBedrooms`        | Integer | No       | `0`                  | Maximum number of bedrooms                                          |
-| `propertyType`       | String  | No       | `""`                 | Property type filter (e.g. House, Apartment, Townhouse, Land)       |
-| `proxyConfiguration` | Object  | No       | Apify Proxy disabled | Proxy configuration for reliable runs                               |
+| Parameter            | Type    | Required | Default                   | Description                                                                                                    |
+| -------------------- | ------- | -------- | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `startUrls`          | Array   | No       | South Africa for-sale URL | PrivateProperty search URLs to scrape. Defaults to `https://www.privateproperty.co.za/for-sale/south-africa/1` |
+| `results_wanted`     | Integer | No       | `20`                      | Maximum number of listings to collect                                                                          |
+| `max_pages`          | Integer | No       | `10`                      | Maximum search result pages to process per URL                                                                 |
+| `minPrice`           | Integer | No       | `0`                       | Minimum property price in ZAR                                                                                  |
+| `maxPrice`           | Integer | No       | `0`                       | Maximum property price in ZAR                                                                                  |
+| `minBedrooms`        | Integer | No       | `0`                       | Minimum number of bedrooms                                                                                     |
+| `maxBedrooms`        | Integer | No       | `0`                       | Maximum number of bedrooms (applied to collected listings)                                                     |
+| `propertyType`       | String  | No       | `""`                      | Property type filter: House, Apartment, Townhouse, or Land (case-insensitive)                                  |
+| `proxyConfiguration` | Object  | No       | Apify Proxy disabled      | Proxy configuration for reliable runs                                                                          |
 
 ---
 
@@ -177,7 +177,7 @@ Begin with `results_wanted: 20` to verify your search URL and filters return the
 
 ### Apply Filters
 
-Use the `minPrice`, `maxPrice`, `minBedrooms`, and other filter inputs to narrow results when your URL covers a broad area. Filters are passed as query parameters to the search page.
+Use the `minPrice`, `maxPrice`, `minBedrooms`, and `propertyType` inputs to narrow results when your URL covers a broad area. These map to the site's filter parameters and are also checked on each listing. `maxBedrooms` is checked on collected listings because the site has no maximum-bedroom filter. If filters match no listings, the run finishes with an empty dataset; invalid URLs or failed start URLs exit with an error.
 
 ### Proxy for Reliability
 
@@ -207,7 +207,7 @@ Connect your dataset with:
 
 ### How does the actor handle my search URL?
 
-The actor uses your URL exactly as provided. It does not modify the URL path. Pagination is handled through query parameters (`?page=2`) as supported by PrivateProperty.
+The actor keeps your URL path and existing query parameters, overrides filter query parameters only when you set filter inputs, and paginates with `page=N` as supported by PrivateProperty.
 
 ### Can I scrape properties in a specific suburb?
 

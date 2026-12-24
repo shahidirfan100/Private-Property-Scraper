@@ -13,3 +13,7 @@ node_modules
 
 # git folder
 .git
+
+# local input fixtures must not collide with cloud run input
+/INPUT
+/INPUT.json
